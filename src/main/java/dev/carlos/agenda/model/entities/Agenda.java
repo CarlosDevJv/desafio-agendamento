@@ -1,6 +1,7 @@
 package dev.carlos.agenda.model.entities;
 
 import dev.carlos.agenda.model.dto.Agendamento;
+import dev.carlos.agenda.model.entities.enums.StatusConsulta;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -18,9 +19,11 @@ public class Agenda {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
     private OffsetDateTime dataHoraInicio;
-    private OffsetDateTime dataHoraFim; //= dataHoraInicio.plusMinutes(30);
+    private OffsetDateTime dataHoraFim;
     private final int HORIZONTE = 60;
     private final int ANTECENDENCIA = 120;
+    @Enumerated(EnumType.STRING)
+    private StatusConsulta statusConsulta;
 
     @ManyToOne
     @JoinColumn(name = "profissionalId")
@@ -36,8 +39,7 @@ public class Agenda {
             LocalDate.of(2026, 11, 2),  // Finados
             LocalDate.of(2026, 11, 15), // Proclamação da República
             LocalDate.of(2026, 11, 20), // Dia Nacional de Zumbi e da Consciência Negra
-            LocalDate.of(2026, 12, 25),// Natal
-            LocalDate.of(2027, 1, 1)
+            LocalDate.of(2026, 12, 25) // Natal
     );
 
 

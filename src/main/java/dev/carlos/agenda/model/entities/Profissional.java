@@ -19,13 +19,11 @@ import java.util.Set;
 public class Profissional {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
-
-    private OffsetDateTime dataAgendamento;
-
     private final long DURACAO_CONSULTA = 30;
 
     @OneToMany(mappedBy = "profissionalId")
     private Set<Agenda> agendaSet = new HashSet<>();
+
 
 
 
