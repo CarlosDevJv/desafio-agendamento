@@ -1,29 +1,29 @@
 package dev.carlos.agenda.controller;
 
-import dev.carlos.agenda.model.entities.Agenda;
+import dev.carlos.agenda.model.dto.FeriasRequest;
 import dev.carlos.agenda.service.AgendaService;
+import dev.carlos.agenda.service.ProfissionalService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/agenda")
 public class teste {
 
     @Autowired
-    AgendaService service;
+    AgendaService agendaService;
+    @Autowired
+    ProfissionalService profissionalService;
 
     @GetMapping("/disponibilidade")
     public ResponseEntity<?> horariosDisponiveis(){
-        return ResponseEntity.ok().body(service.horariosLivres("2026-12-30 10:30").toString());
+        return ResponseEntity.ok().body(agendaService.horariosLivres("2026-12-30 10:30").toString());
 
     }
 
     @PostMapping("/teste")
-    public void teste(){
-        service.agendamento("2027-03-02 11:30");
+    public void teste(@RequestBody FeriasRequest request){
+        profissionalService.escalaFerias(request);
     }
 }
