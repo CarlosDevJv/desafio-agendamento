@@ -3,10 +3,9 @@ package dev.carlos.agenda.service;
 import dev.carlos.agenda.model.dto.Agendamento;
 import dev.carlos.agenda.model.dto.Intervalo;
 import dev.carlos.agenda.model.entities.Agenda;
-import dev.carlos.agenda.model.entities.Profissional;
 import dev.carlos.agenda.model.exceptions.AgendamentoDistante;
 import dev.carlos.agenda.model.exceptions.AgendarEmFeriado;
-import dev.carlos.agenda.model.exceptions.AntecendenciaExecption;
+import dev.carlos.agenda.model.exceptions.AntecedenciaExecption;
 import dev.carlos.agenda.model.exceptions.HorarioIndisponivelException;
 import dev.carlos.agenda.repositories.AgendaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,11 +37,11 @@ public class AgendaService {
         OffsetDateTime dataAgendamento = converterDataHora(dataInput);
 
         List<LocalTime> horariosLivres = horariosLivres(dataInput);
-
+        System.out.println(horariosLivres.toString());
 
         if (!horariosLivres.contains(dataAgendamento.toLocalTime())){throw new HorarioIndisponivelException();}
         if (dataAgendamento.isAfter(OffsetDateTime.now().plusDays(agenda.getHORIZONTE()))){throw new AgendamentoDistante();}
-        if (dataAgendamento.isBefore(OffsetDateTime.now().minusMinutes(agenda.getANTECENDENCIA()))){throw new AntecendenciaExecption();}
+        if (dataAgendamento.isBefore(OffsetDateTime.now().minusMinutes(agenda.getANTECENDENCIA()))){throw new AntecedenciaExecption();}
         if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriado();}
 
         agenda.setDataHoraInicio(dataAgendamento);

@@ -1,0 +1,33 @@
+package dev.carlos.agenda.model.exceptions;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.time.LocalDate;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(HorarioIndisponivelException.class)
+    public ResponseEntity<String> horarioIndisponivel(HorarioIndisponivelException horarioIndisponivelException){
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Esse horário já está ocupado");
+    }
+
+    @ExceptionHandler(AgendamentoDistante.class)
+    public ResponseEntity<String> agendamentoDistante(AgendamentoDistante agendamentoDistante){
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Consultas não podem ser marcadas para 60 dias após a data atual " + LocalDate.now());
+    }
+
+    @ExceptionHandler(AgendarEmFeriado.class)
+    public ResponseEntity<String> agendamentoFeriado(AgendarEmFeriado agendarEmFeriado){
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Estabelecimento fechada por conta de feriado nacional");
+    }
+
+    @ExceptionHandler(AntecedenciaExecption.class)
+    public ResponseEntity<String> antecedenciaMinima(AntecedenciaExecption antecedenciaExecption){
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Consultas devem ser marcadas com pelos menos 2 horas de antecedência");
+    }
+}
