@@ -1,0 +1,126 @@
+package dev.carlos.agenda.service;
+
+import dev.carlos.agenda.model.dto.Agendamento;
+import dev.carlos.agenda.model.dto.Intervalo;
+import dev.carlos.agenda.model.entities.Agenda;
+import dev.carlos.agenda.model.entities.Profissional;
+import dev.carlos.agenda.model.exceptions.AgendamentoDistante;
+import dev.carlos.agenda.model.exceptions.AgendarEmFeriado;
+import dev.carlos.agenda.model.exceptions.AntecendenciaExecption;
+import dev.carlos.agenda.model.exceptions.HorarioIndisponivelException;
+import dev.carlos.agenda.repositories.AgendaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class AgendaService {
+
+    @Autowired
+    AgendaRepository agendaRepository;
+    private final long DURACAO_CONSULTA = 30;
+
+    private final ZoneId FUSOSP = ZoneId.of("America/Sao_Paulo");
+
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    List<Intervalo> turno = List.of(new Intervalo(LocalTime.of(8, 0), LocalTime.of(12, 0))
+            , new Intervalo(LocalTime.of(14, 0), LocalTime.of(18, 0)));
+
+
+    public void agendamento(String dataInput){
+        Agenda agenda = new Agenda();
+        OffsetDateTime dataAgendamento = converterDataHora(dataInput);
+
+        List<LocalTime> horariosLivres = horariosLivres(dataInput);
+
+
+        if (!horariosLivres.contains(dataAgendamento.toLocalTime())){throw new HorarioIndisponivelException();}
+        if (dataAgendamento.isAfter(OffsetDateTime.now().plusDays(agenda.getHORIZONTE()))){throw new AgendamentoDistante();}
+        if (dataAgendamento.isBefore(OffsetDateTime.now().minusMinutes(agenda.getANTECENDENCIA()))){throw new AntecendenciaExecption();}
+        if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriado();}
+
+        agenda.setDataHoraInicio(dataAgendamento);
+        agenda.setDataHoraFim(dataAgendamento.plusMinutes(DURACAO_CONSULTA));
+        agendaRepository.save(agenda);
+    }
+
+    private final Map<DayOfWeek, List<Intervalo>> horarios = Map.of(
+            DayOfWeek.MONDAY, turno,
+            DayOfWeek.TUESDAY, turno,
+            DayOfWeek.WEDNESDAY, turno,
+            DayOfWeek.THURSDAY, turno,
+            DayOfWeek.FRIDAY, turno
+    );
+
+    public List<LocalTime> horariosLivres(String dataInput){
+        OffsetDateTime dataAgendamento = converterDataHora(dataInput);
+
+        List<Intervalo> dia = horarios.get(dataAgendamento.getDayOfWeek());
+
+        if (!horarios.containsKey(dataAgendamento.getDayOfWeek())){return null;}
+
+        List<LocalTime> horariosDisponiveis = new ArrayList<>();
+        List<Agendamento> horarioIndisponivel = indisponivel(dataAgendamento);
+
+        for (Intervalo intervalo : dia){
+            LocalTime slotAtual = intervalo.inicio();
+
+            while (!slotAtual.plusMinutes(DURACAO_CONSULTA).isAfter(intervalo.fim())){
+
+                LocalTime fimSlot = slotAtual.plusMinutes(DURACAO_CONSULTA);
+
+                if (!temConflito(slotAtual, fimSlot, horarioIndisponivel)){
+                    horariosDisponiveis.add(slotAtual);
+                }
+                slotAtual = fimSlot;
+            }
+        }
+
+
+        return horariosDisponiveis;
+    }
+
+
+    public List<Agendamento> indisponivel(OffsetDateTime dataAgendamento){
+
+        OffsetDateTime inicio = dataAgendamento.toLocalDate().atStartOfDay(FUSOSP)
+                .toOffsetDateTime()
+                .withOffsetSameInstant(ZoneOffset.UTC);
+
+        OffsetDateTime fim = dataAgendamento.plusDays(1).toLocalDate().atStartOfDay(FUSOSP)
+                .toOffsetDateTime()
+                .withOffsetSameInstant(ZoneOffset.UTC);
+
+        return agendaRepository.horariosDoDia(inicio, fim)
+                .stream()
+                .map(agenda -> new Agendamento(agenda.getDataHoraInicio().toLocalDate(), agenda.getDataHoraInicio().toLocalTime(), agenda.getDataHoraFim().toLocalTime()))
+                .toList();
+    }
+
+    public boolean temConflito(LocalTime inicio, LocalTime fim, List<Agendamento> horariosOcupados){
+        for (Agendamento agendamento : horariosOcupados){
+            boolean conflito = inicio.isBefore(agendamento.fim()) && fim.isAfter(agendamento.inicio());
+            if (conflito){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public OffsetDateTime converterDataHora(String input){
+        LocalDateTime dataRecebida = LocalDateTime.parse(input, formatter);
+
+        OffsetDateTime dataAgendamento = dataRecebida
+                .atZone(FUSOSP)
+                .toOffsetDateTime()
+                .withOffsetSameInstant(ZoneOffset.UTC);
+        return dataAgendamento;
+    }
+
+}
