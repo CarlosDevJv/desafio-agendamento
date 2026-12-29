@@ -30,4 +30,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<String> antecedenciaMinima(AntecedenciaExecption antecedenciaExecption){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Consultas devem ser marcadas com pelos menos 2 horas de antecedência");
     }
+
+    @ExceptionHandler(ProfissionalInexistenteException.class)
+    public ResponseEntity<String> ProfissionalInexistente(ProfissionalInexistenteException profissionalInexistenteException){
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Nome do profissional está incorreto");
+    }
 }

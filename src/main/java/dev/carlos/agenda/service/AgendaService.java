@@ -4,10 +4,8 @@ import dev.carlos.agenda.model.dto.Agendamento;
 import dev.carlos.agenda.model.dto.DataHoraAgendamento;
 import dev.carlos.agenda.model.dto.Intervalo;
 import dev.carlos.agenda.model.entities.Agenda;
-import dev.carlos.agenda.model.exceptions.AgendamentoDistante;
-import dev.carlos.agenda.model.exceptions.AgendarEmFeriado;
-import dev.carlos.agenda.model.exceptions.AntecedenciaExecption;
-import dev.carlos.agenda.model.exceptions.HorarioIndisponivelException;
+import dev.carlos.agenda.model.entities.Profissional;
+import dev.carlos.agenda.model.exceptions.*;
 import dev.carlos.agenda.repositories.AgendaRepository;
 import dev.carlos.agenda.repositories.ProfissionalRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +47,10 @@ public class AgendaService {
     public void agendamento(Agendamento agendamento){
         String dataHora = agendamento.data() + " " + agendamento.hora();
         Agenda agenda = new Agenda();
+
+        Profissional profissional = profissionalRepository.findByNome(agendamento.nomeMedico());
+        if (profissional == null){throw new ProfissionalInexistenteException();}
+
         OffsetDateTime dataAgendamento = converterDataHora(dataHora);
 
         List<LocalTime> horariosLivres = horariosLivres(dataHora);
