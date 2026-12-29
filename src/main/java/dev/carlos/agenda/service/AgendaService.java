@@ -1,6 +1,7 @@
 package dev.carlos.agenda.service;
 
 import dev.carlos.agenda.model.dto.Agendamento;
+import dev.carlos.agenda.model.dto.DataHoraAgendamento;
 import dev.carlos.agenda.model.dto.Intervalo;
 import dev.carlos.agenda.model.entities.Agenda;
 import dev.carlos.agenda.model.exceptions.AgendamentoDistante;
@@ -8,6 +9,7 @@ import dev.carlos.agenda.model.exceptions.AgendarEmFeriado;
 import dev.carlos.agenda.model.exceptions.AntecedenciaExecption;
 import dev.carlos.agenda.model.exceptions.HorarioIndisponivelException;
 import dev.carlos.agenda.repositories.AgendaRepository;
+import dev.carlos.agenda.repositories.ProfissionalRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +24,11 @@ public class AgendaService {
 
     @Autowired
     AgendaRepository agendaRepository;
+    @Autowired
+    ProfissionalRepository profissionalRepository;
     private final long DURACAO_CONSULTA = 30;
+    private final int HORIZONTE = 60;
+    private final int ANTECEDENCIA = 120;
 
     private final ZoneId FUSOSP = ZoneId.of("America/Sao_Paulo");
 
@@ -30,24 +36,6 @@ public class AgendaService {
 
     List<Intervalo> turno = List.of(new Intervalo(LocalTime.of(8, 0), LocalTime.of(12, 0))
             , new Intervalo(LocalTime.of(14, 0), LocalTime.of(18, 0)));
-
-
-    public void agendamento(String dataInput){
-        Agenda agenda = new Agenda();
-        OffsetDateTime dataAgendamento = converterDataHora(dataInput);
-
-        List<LocalTime> horariosLivres = horariosLivres(dataInput);
-        System.out.println(horariosLivres.toString());
-
-        if (!horariosLivres.contains(dataAgendamento.toLocalTime())){throw new HorarioIndisponivelException();}
-        if (dataAgendamento.isAfter(OffsetDateTime.now().plusDays(agenda.getHORIZONTE()))){throw new AgendamentoDistante();}
-        if (dataAgendamento.isBefore(OffsetDateTime.now().minusMinutes(agenda.getANTECENDENCIA()))){throw new AntecedenciaExecption();}
-        if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriado();}
-
-        agenda.setDataHoraInicio(dataAgendamento);
-        agenda.setDataHoraFim(dataAgendamento.plusMinutes(DURACAO_CONSULTA));
-        agendaRepository.save(agenda);
-    }
 
     private final Map<DayOfWeek, List<Intervalo>> horarios = Map.of(
             DayOfWeek.MONDAY, turno,
@@ -57,15 +45,36 @@ public class AgendaService {
             DayOfWeek.FRIDAY, turno
     );
 
+
+    public void agendamento(Agendamento agendamento){
+        String dataHora = agendamento.data() + " " + agendamento.hora();
+        Agenda agenda = new Agenda();
+        OffsetDateTime dataAgendamento = converterDataHora(dataHora);
+
+        List<LocalTime> horariosLivres = horariosLivres(dataHora);
+        System.out.println(horariosLivres.toString());
+
+        if (!horariosLivres.contains(dataAgendamento.toLocalTime())){throw new HorarioIndisponivelException();}
+        if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriado();}
+
+        agenda.setDataHoraInicio(dataAgendamento);
+        agenda.setDataHoraFim(dataAgendamento.plusMinutes(DURACAO_CONSULTA));
+        agenda.setProfissionalId(profissionalRepository.findByNome(agendamento.nomeMedico()));
+        agendaRepository.save(agenda);
+    }
+
+
     public List<LocalTime> horariosLivres(String dataInput){
         OffsetDateTime dataAgendamento = converterDataHora(dataInput);
 
         List<Intervalo> dia = horarios.get(dataAgendamento.getDayOfWeek());
 
         if (!horarios.containsKey(dataAgendamento.getDayOfWeek())){return null;}
+        if (dataAgendamento.isAfter(OffsetDateTime.now().plusDays(HORIZONTE))){throw new AgendamentoDistante();}
+        if (dataAgendamento.isBefore(OffsetDateTime.now().minusMinutes(ANTECEDENCIA))){throw new AntecedenciaExecption();}
 
         List<LocalTime> horariosDisponiveis = new ArrayList<>();
-        List<Agendamento> horarioIndisponivel = indisponivel(dataAgendamento);
+        List<DataHoraAgendamento> horarioIndisponivel = indisponivel(dataAgendamento);
 
         for (Intervalo intervalo : dia){
             LocalTime slotAtual = intervalo.inicio();
@@ -86,7 +95,7 @@ public class AgendaService {
     }
 
 
-    public List<Agendamento> indisponivel(OffsetDateTime dataAgendamento){
+    public List<DataHoraAgendamento> indisponivel(OffsetDateTime dataAgendamento){
 
         OffsetDateTime inicio = dataAgendamento.toLocalDate().atStartOfDay(FUSOSP)
                 .toOffsetDateTime()
@@ -98,12 +107,12 @@ public class AgendaService {
 
         return agendaRepository.horariosDoDia(inicio, fim)
                 .stream()
-                .map(agenda -> new Agendamento(agenda.getDataHoraInicio().toLocalDate(), agenda.getDataHoraInicio().toLocalTime(), agenda.getDataHoraFim().toLocalTime()))
+                .map(agenda -> new DataHoraAgendamento(agenda.getDataHoraInicio().toLocalDate(), agenda.getDataHoraInicio().toLocalTime(), agenda.getDataHoraFim().toLocalTime()))
                 .toList();
     }
 
-    public boolean temConflito(LocalTime inicio, LocalTime fim, List<Agendamento> horariosOcupados){
-        for (Agendamento agendamento : horariosOcupados){
+    public boolean temConflito(LocalTime inicio, LocalTime fim, List<DataHoraAgendamento> horariosOcupados){
+        for (DataHoraAgendamento agendamento : horariosOcupados){
             boolean conflito = inicio.isBefore(agendamento.fim()) && fim.isAfter(agendamento.inicio());
             if (conflito){
                 return true;

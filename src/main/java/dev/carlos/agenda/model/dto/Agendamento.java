@@ -1,7 +1,6 @@
 package dev.carlos.agenda.model.dto;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.OffsetDateTime;
 
-public record Agendamento(LocalDate data, LocalTime inicio, LocalTime fim) {
+public record Agendamento(String data, String hora, String nomeMedico) {
 }

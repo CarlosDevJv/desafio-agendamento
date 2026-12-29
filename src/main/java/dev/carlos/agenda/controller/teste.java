@@ -1,11 +1,15 @@
 package dev.carlos.agenda.controller;
 
-import dev.carlos.agenda.model.dto.FeriasRequest;
+import dev.carlos.agenda.model.entities.Profissional;
+import dev.carlos.agenda.repositories.ProfissionalRepository;
 import dev.carlos.agenda.service.AgendaService;
 import dev.carlos.agenda.service.ProfissionalService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/agenda")
@@ -15,6 +19,8 @@ public class teste {
     AgendaService agendaService;
     @Autowired
     ProfissionalService profissionalService;
+    @Autowired
+    ProfissionalRepository repository;
 
     @GetMapping("/disponibilidade")
     public ResponseEntity<?> horariosDisponiveis(){
@@ -22,8 +28,9 @@ public class teste {
 
     }
 
-    @PostMapping("/teste")
-    public void teste(@RequestBody FeriasRequest request){
-        profissionalService.escalaFerias(request);
+    @GetMapping ("/teste")
+    public void teste(){
+        Profissional profissional = repository.findByNome("Johan Libert");
+        System.out.println(profissional.getFerias());
     }
 }

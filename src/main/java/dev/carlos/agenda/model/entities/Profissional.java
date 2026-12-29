@@ -17,6 +17,7 @@ import java.util.Set;
 public class Profissional {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
+    private String nome;
     private final long DURACAO_CONSULTA = 30;
 
     @OneToMany(mappedBy = "profissionalId")

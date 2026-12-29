@@ -1,9 +1,7 @@
 package dev.carlos.agenda.model.entities;
 
-import dev.carlos.agenda.model.dto.Agendamento;
 import dev.carlos.agenda.model.entities.enums.StatusConsulta;
 import jakarta.persistence.*;
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,8 +18,6 @@ public class Agenda {
     private Long Id;
     private OffsetDateTime dataHoraInicio;
     private OffsetDateTime dataHoraFim;
-    private final int HORIZONTE = 60;
-    private final int ANTECENDENCIA = 120;
     @Enumerated(EnumType.STRING)
     private StatusConsulta statusConsulta;
 
