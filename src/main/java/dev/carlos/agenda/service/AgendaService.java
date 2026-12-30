@@ -9,6 +9,7 @@ import dev.carlos.agenda.model.entities.enums.StatusConsulta;
 import dev.carlos.agenda.model.exceptions.*;
 import dev.carlos.agenda.repositories.AgendaRepository;
 import dev.carlos.agenda.repositories.ProfissionalRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -66,6 +67,12 @@ public class AgendaService {
         agendaRepository.save(agenda);
     }
 
+    public void cancelarAgendamento(Long id){
+        Agenda agenda = agendaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Consulta não existe"));
+        agenda.setStatusConsulta(StatusConsulta.CANCELADA);
+        agendaRepository.save(agenda);
+    }
+
 
     public List<LocalTime> horariosLivres(String dataInput){
         OffsetDateTime dataAgendamento = converterDataHora(dataInput);
@@ -103,15 +110,22 @@ public class AgendaService {
 
     public List<DataHoraAgendamento> indisponivel(OffsetDateTime dataAgendamento){
 
-        OffsetDateTime inicio = dataAgendamento.toLocalDate().atStartOfDay(FUSOSP)
-                .toOffsetDateTime();
+        LocalDate diaFusoSp = dataAgendamento.atZoneSameInstant(FUSOSP).toLocalDate();
 
-        OffsetDateTime fim = dataAgendamento.plusDays(1).toLocalDate().atStartOfDay(FUSOSP)
-                .toOffsetDateTime();
+        OffsetDateTime inicio = diaFusoSp.atStartOfDay(FUSOSP)
+                .toOffsetDateTime()
+                .withOffsetSameInstant(ZoneOffset.UTC);
+
+        OffsetDateTime fim = diaFusoSp.plusDays(1).atStartOfDay(FUSOSP)
+                .toOffsetDateTime()
+                .withOffsetSameInstant(ZoneOffset.UTC);
 
         return agendaRepository.horariosDoDia(inicio, fim)
                 .stream()
-                .map(agenda -> new DataHoraAgendamento(agenda.getDataHoraInicio().toLocalDate(), agenda.getDataHoraInicio().toLocalTime(), agenda.getDataHoraFim().toLocalTime()))
+                .map(agenda -> {
+                    ZonedDateTime inicioSp = agenda.getDataHoraInicio().atZoneSameInstant(FUSOSP);
+                    ZonedDateTime fimSp = agenda.getDataHoraFim().atZoneSameInstant(FUSOSP);
+                return new DataHoraAgendamento(inicioSp.toLocalDate(), inicioSp.toLocalTime(), fimSp.toLocalTime());})
                 .toList();
     }
 

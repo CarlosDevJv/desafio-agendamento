@@ -22,7 +22,7 @@ public class AgendaController {
 
     @GetMapping("/disponibilidade")
     public ResponseEntity<?> horariosDisponiveis(){
-        return ResponseEntity.ok().body(agendaService.horariosLivres("2026-12-30 10:30").toString());
+        return ResponseEntity.ok().body(agendaService.horariosLivres("2026-12-31 10:30").toString());
     }
 
     @PostMapping("/appointments")
@@ -30,4 +30,11 @@ public class AgendaController {
         agendaService.agendamento(agendamento);
         return ResponseEntity.status(HttpStatus.CREATED).body("Consulta Agendada");
     }
+
+    @DeleteMapping("/appointments/{id}")
+    public ResponseEntity<?> agendar(@PathVariable Long id){
+        agendaService.cancelarAgendamento(id);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
 }
