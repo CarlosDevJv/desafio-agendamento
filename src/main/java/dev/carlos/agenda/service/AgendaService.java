@@ -9,7 +9,6 @@ import dev.carlos.agenda.model.entities.enums.StatusConsulta;
 import dev.carlos.agenda.model.exceptions.*;
 import dev.carlos.agenda.repositories.AgendaRepository;
 import dev.carlos.agenda.repositories.ProfissionalRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -55,14 +54,16 @@ public class AgendaService {
         Profissional profissional = profissionalRepository.findByNome(agendamento.nomeMedico());
         if (profissional == null){throw new ProfissionalInexistenteException();}
 
+        List<LocalTime> horariosLivres = horariosLivres(dataHoraValidacao.toLocalDate().toString());
 
-        List<LocalTime> horariosLivres = horariosLivres(dataHora);
-
-        if (dataHoraValidacao.toLocalDate().isAfter(profissional.getFerias().from()) && dataHoraValidacao.toLocalDate().isBefore(profissional.getFerias().to())){throw new ProfissionalFeriasException();}
-        if (!horariosLivres.contains(dataHoraValidacao.toLocalTime())){throw new HorarioIndisponivelException();}
+        validarFerias(dataHoraValidacao.toLocalDate(), profissional);
+        validarHorarioExpediente(dataHoraValidacao);
+        validarHorizonte(dataHoraValidacao.toLocalDate());
+        validarAntecedencia(dataAgendamento);
+        validarDisponibilidade(dataHoraValidacao.toLocalTime(), horariosLivres);
 
         Agenda agenda = new Agenda(dataAgendamento, agendamento, profissional);
-        if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriadoException();}
+        validarFeriados(agenda, dataHoraValidacao);
 
         agendaRepository.save(agenda);
     }
@@ -75,16 +76,13 @@ public class AgendaService {
 
 
     public List<LocalTime> horariosLivres(String dataInput){
-        OffsetDateTime dataAgendamento = converterDataHora(dataInput);
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate dataAgendamento = LocalDate.parse(dataInput, dateTimeFormatter);
 
         List<Intervalo> dia = horarios.get(dataAgendamento.getDayOfWeek());
 
-        ZonedDateTime dataHoraValidacao = dataAgendamento.atZoneSameInstant(FUSOSP);
 
-        if (dataHoraValidacao.toLocalTime().isBefore(dia.getFirst().inicio()) || dataHoraValidacao.toLocalTime().isAfter(dia.getFirst().fim())){return null;}
-        if (!horarios.containsKey(dataHoraValidacao.getDayOfWeek())){throw new FinalDeSemanaException();}
-        if (dataAgendamento.toLocalDate().isAfter(OffsetDateTime.now().toLocalDate().plusDays(DURACAO_CONSULTA))){throw new AgendamentoDistanteException();}
-        if (dataAgendamento.isBefore(OffsetDateTime.now(FUSOSP).minusMinutes(ANTECEDENCIA))){throw new AntecedenciaExecption();}
+        verificaDiaDaSemana(horarios, dataAgendamento);
 
         List<LocalTime> horariosDisponiveis = new ArrayList<>();
         List<DataHoraAgendamento> horarioIndisponivel = indisponivel(dataAgendamento);
@@ -108,15 +106,14 @@ public class AgendaService {
     }
 
 
-    public List<DataHoraAgendamento> indisponivel(OffsetDateTime dataAgendamento){
+    public List<DataHoraAgendamento> indisponivel(LocalDate dataAgendamento){
 
-        LocalDate diaFusoSp = dataAgendamento.atZoneSameInstant(FUSOSP).toLocalDate();
 
-        OffsetDateTime inicio = diaFusoSp.atStartOfDay(FUSOSP)
+        OffsetDateTime inicio = dataAgendamento.atStartOfDay(FUSOSP)
                 .toOffsetDateTime()
                 .withOffsetSameInstant(ZoneOffset.UTC);
 
-        OffsetDateTime fim = diaFusoSp.plusDays(1).atStartOfDay(FUSOSP)
+        OffsetDateTime fim = dataAgendamento.plusDays(1).atStartOfDay(FUSOSP)
                 .toOffsetDateTime()
                 .withOffsetSameInstant(ZoneOffset.UTC);
 
@@ -142,12 +139,67 @@ public class AgendaService {
     public OffsetDateTime converterDataHora(String input){
         LocalDateTime dataRecebida = LocalDateTime.parse(input, formatter);
 
-        OffsetDateTime dataAgendamento = dataRecebida
+        return dataRecebida
                 .atZone(FUSOSP)
                 .toOffsetDateTime()
                 .withOffsetSameInstant(ZoneOffset.UTC);
-        return dataAgendamento;
+
+
     }
+    private void validarAntecedencia(OffsetDateTime dataAgendamento){
+        OffsetDateTime limiteMinimo = OffsetDateTime.now(FUSOSP).plusMinutes(ANTECEDENCIA);
+        if (dataAgendamento.isBefore(limiteMinimo)) {
+            throw new AntecedenciaExecption();
+        }
+    }
+
+    private void validarFerias(LocalDate data, Profissional profissional) {
+        if (profissional.getFerias() == null) return;
+
+        boolean dentroDasFerias = !data.isBefore(profissional.getFerias().from()) && !data.isAfter(profissional.getFerias().to());
+        if (dentroDasFerias) {
+            throw new ProfissionalFeriasException();
+        }
+    }
+
+    private void validarHorarioExpediente(ZonedDateTime dataHora) {
+        var turnos = horarios.get(dataHora.getDayOfWeek());
+        if (turnos == null || turnos.isEmpty()) {
+            throw new AgendamentoForaDoHorarioException();
+        }
+
+        var expediente = turnos.getFirst();
+        LocalTime hora = dataHora.toLocalTime();
+
+        if (hora.isBefore(expediente.inicio()) || hora.isAfter(expediente.fim())) {
+            throw new AgendamentoForaDoHorarioException();
+        }
+    }
+
+    private void validarDisponibilidade(LocalTime hora, List<LocalTime> horariosLivres) {
+        if (!horariosLivres.contains(hora)) {
+            throw new HorarioIndisponivelException();
+        }
+    }
+
+
+    private void validarFeriados(Agenda agenda, ZonedDateTime dataHora){
+        if (agenda.getFERIADOS().contains(dataHora.toLocalDate())){
+            throw new ProfissionalFeriasException();
+        }
+    }
+
+    private void verificaDiaDaSemana(Map<DayOfWeek, List<Intervalo>> horarios, LocalDate data){
+        if (!horarios.containsKey(data.getDayOfWeek())){
+            throw new FinalDeSemanaException();
+        }
+    }
+    private void validarHorizonte(LocalDate diaAgendamento) {
+        if (diaAgendamento.isAfter(LocalDate.now(FUSOSP).plusDays(HORIZONTE))) {
+            throw new AgendamentoDistanteException();
+        }
+    }
+
 
 
 }

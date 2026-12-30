@@ -22,7 +22,7 @@ public class AgendaController {
 
     @GetMapping("/disponibilidade")
     public ResponseEntity<?> horariosDisponiveis(){
-        return ResponseEntity.ok().body(agendaService.horariosLivres("2026-12-31 10:30").toString());
+        return ResponseEntity.ok().body(agendaService.horariosLivres("2026-12-31").toString());
     }
 
     @PostMapping("/appointments")
