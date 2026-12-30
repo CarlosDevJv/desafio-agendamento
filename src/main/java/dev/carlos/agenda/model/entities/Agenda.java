@@ -25,7 +25,7 @@ public class Agenda {
     @JoinColumn(name = "profissionalId")
     private Profissional profissionalId;
 
-    private Set<LocalDate> FERIADOS = Set.of(
+    private final Set<LocalDate> FERIADOS = Set.of(
             LocalDate.of(2026, 1, 1),   // Confraternização Universal
             LocalDate.of(2026, 4, 3),   // Sexta-feira Santa (Paixão de Cristo)
             LocalDate.of(2026, 4, 21),  // Tiradentes
