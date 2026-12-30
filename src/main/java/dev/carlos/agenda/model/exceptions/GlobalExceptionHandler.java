@@ -13,32 +13,32 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(HorarioIndisponivelException.class)
     public ResponseEntity<String> horarioIndisponivel(HorarioIndisponivelException horarioIndisponivelException){
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Esse horário já está ocupado");
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(horarioIndisponivelException.getMessage());
     }
 
     @ExceptionHandler(AgendamentoDistanteException.class)
     public ResponseEntity<String> agendamentoDistante(AgendamentoDistanteException agendamentoDistante){
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Consultas não podem ser marcadas para 60 dias após a data atual " + LocalDate.now());
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(agendamentoDistante.getMessage()+ " " + LocalDate.now());
     }
 
     @ExceptionHandler(AgendarEmFeriadoException.class)
     public ResponseEntity<String> agendamentoFeriado(AgendarEmFeriadoException agendarEmFeriado){
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Estabelecimento fechada por conta de feriado nacional");
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(agendarEmFeriado.getMessage());
     }
 
     @ExceptionHandler(AntecedenciaExecption.class)
     public ResponseEntity<String> antecedenciaMinima(AntecedenciaExecption antecedenciaExecption){
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Consultas devem ser marcadas com pelos menos 2 horas de antecedência");
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(antecedenciaExecption.getMessage());
     }
 
     @ExceptionHandler(ProfissionalInexistenteException.class)
     public ResponseEntity<String> profissionalInexistente(ProfissionalInexistenteException profissionalInexistenteException){
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Nome do profissional está incorreto");
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(profissionalInexistenteException.getMessage());
     }
 
     @ExceptionHandler(ProfissionalFeriasException.class)
     public ResponseEntity<String> profissionalIFerias(ProfissionalFeriasException profissionalFeriasException){
-        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("O profissional estará de férias nessa data");
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(profissionalFeriasException.getMessage());
     }
 
     @ExceptionHandler(FinalDeSemanaException.class)

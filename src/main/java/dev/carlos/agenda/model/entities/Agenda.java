@@ -1,5 +1,6 @@
 package dev.carlos.agenda.model.entities;
 
+import dev.carlos.agenda.model.dto.Agendamento;
 import dev.carlos.agenda.model.entities.enums.StatusConsulta;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -38,6 +39,13 @@ public class Agenda {
             LocalDate.of(2026, 12, 25) // Natal
     );
 
+
+    public Agenda(OffsetDateTime dataAgendamento, Agendamento agendamento, Profissional profissional){
+        setStatusConsulta(StatusConsulta.AGENDADA);
+        setProfissionalId(profissional);
+        setDataHoraInicio(dataAgendamento);
+        setDataHoraFim(dataAgendamento.plusMinutes(profissionalId.getDURACAO_CONSULTA()));
+    }
 
 
 
