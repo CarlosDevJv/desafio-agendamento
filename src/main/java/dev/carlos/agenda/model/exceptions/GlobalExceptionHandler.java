@@ -45,8 +45,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<String> finalDeSemana(FinalDeSemanaException finalDeSemanaException){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(finalDeSemanaException.getMessage());
     }
+
     @ExceptionHandler(AgendamentoForaDoHorarioException.class)
     public ResponseEntity<String> agendamentoForaDeHorario(AgendamentoForaDoHorarioException agendamentoForaDoHorarioException){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(agendamentoForaDoHorarioException.getMessage());
+    }
+
+    @ExceptionHandler(AgendamentoInexistente.class)
+    public ResponseEntity<String> agendamentoInexistente(AgendamentoInexistente agendamentoInexistente){
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(agendamentoInexistente.getMessage());
     }
 }

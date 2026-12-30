@@ -68,7 +68,7 @@ public class AgendaService {
     }
 
     public void cancelarAgendamento(Long id){
-        Agenda agenda = agendaRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Consulta não existe"));
+        Agenda agenda = agendaRepository.findById(id).orElseThrow(AgendamentoInexistente::new);
         agenda.setStatusConsulta(StatusConsulta.CANCELADA);
         agendaRepository.save(agenda);
     }
