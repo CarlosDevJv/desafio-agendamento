@@ -16,13 +16,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Esse horário já está ocupado");
     }
 
-    @ExceptionHandler(AgendamentoDistante.class)
-    public ResponseEntity<String> agendamentoDistante(AgendamentoDistante agendamentoDistante){
+    @ExceptionHandler(AgendamentoDistanteException.class)
+    public ResponseEntity<String> agendamentoDistante(AgendamentoDistanteException agendamentoDistante){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Consultas não podem ser marcadas para 60 dias após a data atual " + LocalDate.now());
     }
 
-    @ExceptionHandler(AgendarEmFeriado.class)
-    public ResponseEntity<String> agendamentoFeriado(AgendarEmFeriado agendarEmFeriado){
+    @ExceptionHandler(AgendarEmFeriadoException.class)
+    public ResponseEntity<String> agendamentoFeriado(AgendarEmFeriadoException agendarEmFeriado){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Estabelecimento fechada por conta de feriado nacional");
     }
 
@@ -32,12 +32,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(ProfissionalInexistenteException.class)
-    public ResponseEntity<String> ProfissionalInexistente(ProfissionalInexistenteException profissionalInexistenteException){
+    public ResponseEntity<String> profissionalInexistente(ProfissionalInexistenteException profissionalInexistenteException){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Nome do profissional está incorreto");
     }
 
     @ExceptionHandler(ProfissionalFeriasException.class)
-    public ResponseEntity<String> ProfissionalIFerias(ProfissionalFeriasException profissionalFeriasException){
+    public ResponseEntity<String> profissionalIFerias(ProfissionalFeriasException profissionalFeriasException){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("O profissional estará de férias nessa data");
+    }
+
+    @ExceptionHandler(FinalDeSemanaException.class)
+    public ResponseEntity<String> finalDeSemana(FinalDeSemanaException finalDeSemanaException){
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body(finalDeSemanaException.getMessage());
     }
 }

@@ -54,10 +54,10 @@ public class AgendaService {
         OffsetDateTime dataAgendamento = converterDataHora(dataHora);
 
         List<LocalTime> horariosLivres = horariosLivres(dataHora);
-        System.out.println(horariosLivres.toString());
+
         if (dataAgendamento.toLocalDate().isAfter(profissional.getFerias().from()) && dataAgendamento.toLocalDate().isBefore(profissional.getFerias().to())){throw new ProfissionalFeriasException();}
         if (!horariosLivres.contains(dataAgendamento.toLocalTime())){throw new HorarioIndisponivelException();}
-        if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriado();}
+        if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriadoException();}
 
         agenda.setDataHoraInicio(dataAgendamento);
         agenda.setDataHoraFim(dataAgendamento.plusMinutes(DURACAO_CONSULTA));
@@ -71,8 +71,8 @@ public class AgendaService {
 
         List<Intervalo> dia = horarios.get(dataAgendamento.getDayOfWeek());
 
-        if (!horarios.containsKey(dataAgendamento.getDayOfWeek())){return null;}
-        if (dataAgendamento.isAfter(OffsetDateTime.now().plusDays(HORIZONTE))){throw new AgendamentoDistante();}
+        if (!horarios.containsKey(dataAgendamento.getDayOfWeek())){throw new FinalDeSemanaException();}
+        if (dataAgendamento.isAfter(OffsetDateTime.now().plusDays(HORIZONTE))){throw new AgendamentoDistanteException();}
         if (dataAgendamento.isBefore(OffsetDateTime.now().minusMinutes(ANTECEDENCIA))){throw new AntecedenciaExecption();}
 
         List<LocalTime> horariosDisponiveis = new ArrayList<>();
