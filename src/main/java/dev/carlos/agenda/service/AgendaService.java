@@ -74,6 +74,7 @@ public class AgendaService {
 
         ZonedDateTime dataHoraValidacao = dataAgendamento.atZoneSameInstant(FUSOSP);
 
+        if (dataHoraValidacao.toLocalTime().isBefore(dia.getFirst().inicio()) || dataHoraValidacao.toLocalTime().isAfter(dia.getFirst().fim())){return null;}
         if (!horarios.containsKey(dataHoraValidacao.getDayOfWeek())){throw new FinalDeSemanaException();}
         if (dataAgendamento.toLocalDate().isAfter(OffsetDateTime.now().toLocalDate().plusDays(DURACAO_CONSULTA))){throw new AgendamentoDistanteException();}
         if (dataAgendamento.isBefore(OffsetDateTime.now(FUSOSP).minusMinutes(ANTECEDENCIA))){throw new AntecedenciaExecption();}
