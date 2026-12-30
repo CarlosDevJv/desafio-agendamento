@@ -14,7 +14,7 @@ public interface AgendaRepository extends JpaRepository<Agenda, Long> {
     @Query("""
             SELECT agenda
             FROM Agenda agenda
-            WHERE dataHoraInicio >= :inicio AND dataHoraInicio < :fim
+            WHERE dataHoraInicio >= :inicio AND dataHoraInicio < :fim AND statusConsulta in ('CONCLUIDA', 'AGENDADA')
             """)
     List<Agenda> horariosDoDia(@Param("inicio") OffsetDateTime inicio, @Param("fim") OffsetDateTime fim);
 }
