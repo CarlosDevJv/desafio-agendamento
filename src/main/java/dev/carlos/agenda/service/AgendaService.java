@@ -55,7 +55,7 @@ public class AgendaService {
 
         List<LocalTime> horariosLivres = horariosLivres(dataHora);
         System.out.println(horariosLivres.toString());
-
+        if (dataAgendamento.toLocalDate().isAfter(profissional.getFerias().from()) && dataAgendamento.toLocalDate().isBefore(profissional.getFerias().to())){throw new ProfissionalFeriasException();}
         if (!horariosLivres.contains(dataAgendamento.toLocalTime())){throw new HorarioIndisponivelException();}
         if (agenda.getFERIADOS().contains(dataAgendamento.toLocalDate())){throw new AgendarEmFeriado();}
 
@@ -132,5 +132,6 @@ public class AgendaService {
                 .withOffsetSameInstant(ZoneOffset.UTC);
         return dataAgendamento;
     }
+
 
 }

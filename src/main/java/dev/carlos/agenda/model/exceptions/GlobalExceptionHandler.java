@@ -36,7 +36,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("Nome do profissional está incorreto");
     }
 
-    @ExceptionHandler(ProfissionalInexistenteException.class)
+    @ExceptionHandler(ProfissionalFeriasException.class)
     public ResponseEntity<String> ProfissionalIFerias(ProfissionalFeriasException profissionalFeriasException){
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("O profissional estará de férias nessa data");
     }
