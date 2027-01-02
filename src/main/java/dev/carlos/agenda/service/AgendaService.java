@@ -106,6 +106,35 @@ public class AgendaService {
     }
 
 
+    public List<LocalTime> horariosLivres(LocalDate dataAgendamento){
+
+        List<Intervalo> dia = horarios.get(dataAgendamento.getDayOfWeek());
+
+
+        verificaDiaDaSemana(horarios, dataAgendamento);
+
+        List<LocalTime> horariosDisponiveis = new ArrayList<>();
+        List<DataHoraAgendamento> horarioIndisponivel = indisponivel(dataAgendamento);
+
+        for (Intervalo intervalo : dia){
+            LocalTime slotAtual = intervalo.inicio();
+
+            while (!slotAtual.plusMinutes(DURACAO_CONSULTA).isAfter(intervalo.fim())){
+
+                LocalTime fimSlot = slotAtual.plusMinutes(DURACAO_CONSULTA);
+
+                if (!temConflito(slotAtual, fimSlot, horarioIndisponivel)){
+                    horariosDisponiveis.add(slotAtual);
+                }
+                slotAtual = fimSlot;
+            }
+        }
+
+
+        return horariosDisponiveis;
+    }
+
+
     public List<DataHoraAgendamento> indisponivel(LocalDate dataAgendamento){
 
 
