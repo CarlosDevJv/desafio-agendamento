@@ -1,6 +1,7 @@
 package dev.carlos.agenda.controller;
 
 import dev.carlos.agenda.model.dto.Agendamento;
+import dev.carlos.agenda.model.dto.Disponibilidade;
 import dev.carlos.agenda.repositories.ProfissionalRepository;
 import dev.carlos.agenda.service.AgendaService;
 import dev.carlos.agenda.service.ProfissionalService;
@@ -21,8 +22,8 @@ public class AgendaController {
     ProfissionalRepository repository;
 
     @GetMapping("/disponibilidade")
-    public ResponseEntity<?> horariosDisponiveis(){
-        return ResponseEntity.ok().body(agendaService.horariosLivres("2026-12-31").toString());
+    public ResponseEntity<?> horariosDisponiveis(@RequestParam(required = false) Disponibilidade disponibilidade){
+        return ResponseEntity.ok().body(agendaService.horariosLivres(disponibilidade.data()));
     }
 
     @PostMapping("/appointments")
