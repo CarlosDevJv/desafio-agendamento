@@ -19,7 +19,7 @@ public class ProfissionalService {
 
     public void escalaFerias(FeriasRequest ferias){
 
-        Profissional profissional = new Profissional();
+        Profissional profissional = profissionalRepository.findByNome(ferias.nome());
 
         LocalDate inicioFerias = converterData(ferias.from());
         LocalDate fimFerias = converterData(ferias.to());
