@@ -197,10 +197,11 @@ public class AgendaService {
             throw new AgendamentoForaDoHorarioException();
         }
 
-        var expediente = turnos.getFirst();
         LocalTime hora = dataHora.toLocalTime();
+        boolean dentroDeAlgumTurno = turnos.stream()
+                .anyMatch(turno -> !hora.isBefore(turno.inicio()) && hora.isBefore(turno.fim()));
 
-        if (hora.isBefore(expediente.inicio()) || hora.isAfter(expediente.fim())) {
+        if (!dentroDeAlgumTurno) {
             throw new AgendamentoForaDoHorarioException();
         }
     }
@@ -213,7 +214,7 @@ public class AgendaService {
 
 
     private void validarFeriados(Agenda agenda, ZonedDateTime dataHora){
-        if (agenda.getFERIADOS().contains(dataHora.toLocalDate())){
+        if (Agenda.FERIADOS.contains(dataHora.toLocalDate())){
             throw new ProfissionalFeriasException();
         }
     }
